@@ -24,12 +24,14 @@ cd RedesLAB
 
 ### Windows com PowerShell
 
-Com o Docker Desktop em execução, rode na pasta do projeto
+Abra o PowerShell na pasta do projeto e confira se o Docker Desktop está em execução. Inicie a aplicação e consulte o estado dos serviços.
 
 ```powershell
 .\iniciar.ps1
 docker compose ps
 ```
+
+Se o PowerShell informar que a execução de scripts está desabilitada, abra o **Git Bash** do Git para Windows na mesma pasta e execute `sh iniciar.sh`. Essa alternativa dispensa alterações na política do Windows. Se o Git Bash estiver indisponível, siga a [configuração manual](#configuração).
 
 ### Linux ou macOS com terminal POSIX
 
