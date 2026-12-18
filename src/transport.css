@@ -1,0 +1,129 @@
+.transport {
+  --ok: #69edd2;
+  --hold: #ffda85;
+  --lost: #ff9a9e;
+  --wait: #415279;
+  overflow-wrap: anywhere;
+}
+.transport label,
+.transport details,
+.transport .call {
+  margin-top: 1rem;
+}
+.tr-pair,
+.tr-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.tr-pair > :last-child {
+  text-align: right;
+}
+.tr-event {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 2px solid #59759f;
+  border-right: 2px solid #59759f;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.86rem;
+}
+.tr-event strong {
+  flex: 1;
+  text-align: center;
+}
+.tr-event small {
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+.tr-event.current {
+  background: #5dc6fc26;
+  color: #90ffea;
+}
+.tr-track {
+  margin: 1.2rem 0;
+}
+.tr-blocks {
+  display: flex;
+  gap: 4px;
+  margin: 0.55rem 0;
+  flex-wrap: wrap;
+}
+.tr-blocks span {
+  flex: 1 0 5%;
+  background: var(--wait);
+  border-radius: 7px;
+  text-align: center;
+  font:
+    600 clamp(0.72rem, 1vw, 0.95rem) / 2.6 Consolas,
+    monospace;
+  color: #fff;
+}
+.tr-blocks .ok,
+.tr-legend span:first-child:before {
+  background: var(--ok);
+  color: #102846;
+}
+.tr-blocks .hold,
+.tr-legend span:nth-child(2):before {
+  background: var(--hold);
+  color: #102846;
+}
+.tr-blocks .lost,
+.tr-legend span:nth-child(3):before {
+  background: var(--lost);
+  color: #102846;
+}
+.tr-blocks .open {
+  background: #3471d0;
+}
+.tr-legend {
+  font-size: 0.8rem;
+  justify-content: flex-start;
+  gap: 0.6rem 1rem;
+}
+.tr-legend span:before {
+  content: "";
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  background: var(--wait);
+}
+.transport .ip-panel label {
+  color: white;
+}
+.transport .tr-socket {
+  display: block;
+  width: 100%;
+  font-family: monospace;
+  margin: 0.65rem auto;
+  background: #ffffff12;
+  color: white;
+}
+.transport .tr-socket[aria-pressed="true"] {
+  background: #b4f4ea;
+  color: #102846;
+}
+@media (max-width: 650px) {
+  .tr-blocks {
+    gap: 2px;
+  }
+  .tr-blocks span {
+    min-width: 17px;
+    border-radius: 4px;
+  }
+  .transport .fields {
+    grid-template-columns: 1fr;
+  }
+  .tr-event small {
+    display: block;
+    margin: 0;
+  }
+  .tr-pair small {
+    font-size: 0.74rem;
+  }
+}

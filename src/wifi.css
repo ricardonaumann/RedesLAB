@@ -1,0 +1,192 @@
+.wireless .labhead {
+  margin-bottom: 1.2rem;
+}
+.rf-layout,
+.rf-nets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 1rem;
+}
+.rf-nets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rf-panel {
+  padding: 1rem;
+  background: var(--tint);
+  border-radius: 18px;
+  min-width: 0;
+}
+.rf-panel .row {
+  margin-top: 0;
+}
+.rf-panel .row button {
+  padding: 0.65rem;
+}
+.rf-panel .row select {
+  flex: 1;
+}
+.rf-panel label {
+  margin: 0.6rem 0;
+}
+.rf-panel label:last-child {
+  margin-bottom: 0;
+}
+.rf-panel label input[type="range"] {
+  margin-top: 0.2rem;
+}
+.rf-map {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 8/5;
+  border: 3px solid #17355c;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px #1523461a;
+}
+.rf-map canvas,
+.rf-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rf-map > svg {
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.rf-map svg text {
+  font:
+    700 17px "Manrope Variable",
+    sans-serif;
+  paint-order: stroke;
+  stroke: #15284c;
+  stroke-width: 3px;
+}
+.rf-legend {
+  border-radius: 10px;
+  height: 10px;
+  margin-top: 1rem;
+  background: linear-gradient(
+    90deg,
+    #222353,
+    #294a9c 21%,
+    #1e91ca 36%,
+    #17bfaf 43%,
+    #85d369 56%,
+    #ffd650 71%,
+    #ff9739
+  );
+}
+.rf-labels {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.scope .rf-time {
+  display: grid;
+  grid-template-columns: 20px 1fr 66px;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.rf-time div {
+  display: flex;
+  gap: 2px;
+}
+.rf-time span {
+  height: 36px;
+  border-radius: 4px;
+  flex: 1;
+}
+.scope .rf-round {
+  margin: 0.6rem 0;
+  background: #ffffff0d;
+  padding: 0.7rem;
+  border-radius: 10px;
+  display: block;
+}
+.rf-stream,
+.rf-bars {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.45rem 0;
+}
+.rf-stream b {
+  flex: 1;
+  padding: 0.5rem;
+  text-align: center;
+  border-radius: 7px;
+}
+.rf-bars small {
+  width: 75px;
+  flex-shrink: 0;
+}
+.rf-bars b {
+  width: 48px;
+  text-align: right;
+}
+.rf-bars progress {
+  margin: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+.wireless td,
+.wireless th {
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .rf-layout {
+    grid-template-columns: 1fr;
+  }
+  .rf-layout .rf-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .rf-panel .row {
+    margin: 0;
+  }
+}
+@media (max-width: 720px) {
+  .rf-nets {
+    grid-template-columns: 1fr;
+  }
+  .rf-layout .rf-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+  .rf-layout .rf-panel .row {
+    grid-column: 1/-1;
+  }
+  .rf-layout .rf-panel label {
+    font-size: 0.8rem;
+  }
+  .rf-panel select {
+    padding: 0.6rem 0.25rem;
+  }
+  .rf-panel {
+    padding: 0.7rem;
+  }
+  .rf-map svg text {
+    font-size: 20px;
+  }
+  .rf-labels {
+    font-size: 0.62rem;
+  }
+  .rf-stream b {
+    padding: 0.25rem;
+  }
+  .rf-stream {
+    gap: 0.22rem;
+  }
+  .rf-time div {
+    gap: 1px;
+  }
+  .wireless .scope svg text {
+    font-size: 21px;
+  }
+}

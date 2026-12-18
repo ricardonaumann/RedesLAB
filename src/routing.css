@@ -1,0 +1,151 @@
+.routing .route-graph,
+.routing .staticmap {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto 0.8rem;
+  display: block;
+}
+.routing svg text {
+  fill: #fff;
+  font:
+    700 18px "Manrope Variable",
+    sans-serif;
+  text-anchor: middle;
+}
+.routing svg .nodeletter {
+  font-size: 23px;
+}
+.routing svg .graphlabel {
+  font-size: 16px;
+  fill: #bcd4ff;
+}
+.routing svg [role="button"]:is(:hover, :focus) rect {
+  fill: #4267ac;
+  stroke: white;
+}
+.routing .metrics b {
+  overflow-wrap: anywhere;
+}
+.routing .picked {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 800;
+}
+.routing .scroll {
+  margin: 1rem 0;
+}
+.routing td,
+.routing th {
+  white-space: nowrap;
+}
+.routing .ip-panel h3 {
+  color: white;
+}
+.route-steps {
+  justify-content: center;
+  margin: 1.1rem 0;
+}
+.route-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin: 1rem 0;
+}
+.route-path span {
+  position: relative;
+  display: inline-block;
+  background: #2b4572;
+  color: #e5efff;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #729cdb70;
+  border-radius: 11px;
+  font-weight: 700;
+}
+.route-path .here {
+  color: #112846;
+  background: #63ede0;
+  border-color: #94ffe5;
+  box-shadow: 0 0 18px #60dada30;
+}
+.route-path span:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  left: calc(100% + 0.3rem);
+  color: #accafe;
+}
+.route-costs,
+.route-subs,
+.bgp-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+  gap: 0.65rem;
+}
+.route-subs {
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+}
+.route-costs label,
+.route-subs label {
+  margin: 0.4rem 0;
+}
+.route-costs select,
+.route-subs select {
+  padding: 0.55rem 0.35rem;
+}
+.bgp-config {
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+}
+.bgp-config > div {
+  border-radius: 15px;
+  padding: 1rem;
+  background: var(--tint);
+}
+.bgp-config label:last-child {
+  margin-bottom: 0;
+}
+.bgp-path {
+  padding: 0.7rem;
+  border-left: 3px solid #637ca6;
+}
+.bgp-path .route-path {
+  margin: 0.5rem 0;
+}
+.bgp-path.winning {
+  border-color: #63ede0;
+  background: #63ede016;
+}
+.bgp-path .route-path span {
+  font-size: 0.88rem;
+}
+@media (max-width: 650px) {
+  .routing .ip-panel {
+    padding: 0.7rem;
+  }
+  .routing svg text {
+    font-size: 24px;
+  }
+  .routing svg .graphlabel {
+    font-size: 20px;
+  }
+  .route-costs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .route-steps button {
+    padding: 0.65rem 0.45rem;
+  }
+  .route-steps {
+    gap: 0.4rem;
+  }
+  .route-subs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .routing .ip-panel .labhead span {
+    font-size: 0.8rem;
+  }
+  .routing .route-graph {
+    min-height: 110px;
+  }
+  .routing .staticmap text {
+    font-size: 20px;
+  }
+}

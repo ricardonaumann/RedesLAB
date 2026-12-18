@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "outDir": "../dist-api",
+    "target": "ES2022",
+    "module": "CommonJS",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  }
+}

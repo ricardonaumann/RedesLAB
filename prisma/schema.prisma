@@ -1,0 +1,55 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model User {
+ id String @id @default(cuid())
+ name String
+ email String @unique
+ reg String? @unique
+ hash String
+ role String
+ active Boolean @default(true)
+ groups Group[] @relation("members")
+ owned Group[] @relation("owner")
+ sessions Session[]
+ runs Run[]
+}
+model Session {
+ key String @id
+ uid String
+ user User @relation(fields:[uid], references:[id])
+ expires DateTime
+}
+model Group {
+ id String @id @default(cuid())
+ name String
+ code String @unique
+ owner String
+ teacher User @relation("owner",fields:[owner], references:[id])
+ members User[] @relation("members")
+ rules Json @default("{}")
+ archived Boolean @default(false)
+ runs Run[]
+}
+model Run {
+ id String @id @default(cuid())
+ uid String
+ gid String
+ lab Int
+ seq Int
+ user User @relation(fields:[uid], references:[id])
+ group Group @relation(fields:[gid], references:[id])
+ start DateTime @default(now())
+ updated DateTime @updatedAt
+ end DateTime?
+ data Json @default("{}")
+ policy Json
+ score Float?
+ comment String @default("")
+ @@unique([uid,gid,lab,seq])
+ @@index([gid,lab])
+}

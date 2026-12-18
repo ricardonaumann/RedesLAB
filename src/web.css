@@ -1,0 +1,188 @@
+.web-lab {
+  overflow-wrap: anywhere;
+}
+.web-lab label,
+.web-lab .call {
+  margin-top: 1rem;
+}
+.web-lab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #bdf7ff;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.w-between,
+.w-tags,
+.w-route b {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.w-between {
+  justify-content: space-between;
+}
+.w-time,
+.w-tags span {
+  font-size: 0.83rem;
+  background: #ffffff14;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  padding: 0.35rem 0.65rem;
+}
+.w-nodes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 1.6rem 0;
+  position: relative;
+  isolation: isolate;
+}
+.w-nodes:before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  height: 2px;
+  background: #60779c;
+  left: 10%;
+  right: 10%;
+  z-index: -1;
+}
+.w-nodes > div {
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #d6e5ff;
+}
+.w-nodes span {
+  display: grid;
+  place-items: center;
+  background: #243c60;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #6482b1;
+  border-radius: 18px;
+  margin: 0 auto 0.65rem;
+  transition: 0.2s;
+}
+.w-nodes .from span {
+  background: #3971ea;
+  color: white;
+}
+.w-nodes .to span {
+  background: #7ae6d6;
+  color: #12334c;
+  box-shadow: 0 0 24px #63ffed4a;
+}
+.w-route {
+  border-radius: 15px;
+  padding: 1rem;
+  background: #0a173479;
+  color: #dce9ff;
+  line-height: 1.6;
+}
+.w-route b,
+.w-tags .fresh {
+  color: #80f6db;
+}
+.w-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.2rem 0;
+}
+.w-stats > div {
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: #ffffff0e;
+}
+.w-stats strong {
+  display: block;
+  font-size: 1.05rem;
+  margin-top: 0.3rem;
+}
+.w-log {
+  font-size: 0.9rem;
+  padding-left: 1.5rem;
+  line-height: 1.65;
+}
+.w-record {
+  display: grid;
+  grid-template-columns: 1fr 3fr 4rem;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.w-record label {
+  margin: 0;
+}
+.w-chart {
+  margin: 1rem 0;
+  border-top: 1px solid #ffffff32;
+  padding-top: 1rem;
+}
+.w-bar {
+  display: grid;
+  grid-template-columns: 5rem 1fr 4rem;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.28rem;
+}
+.w-bar > div,
+.w-load {
+  position: relative;
+  background: #ffffff14;
+  height: 0.65rem;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.w-bar i,
+.w-load div {
+  background: #6fedd7;
+  position: absolute;
+  height: 100%;
+}
+.w-bar i + i {
+  background: #ffcd82;
+}
+.w-bar > :last-child {
+  text-align: right;
+}
+.w-load,
+.w-tags {
+  margin-top: 0.65rem;
+}
+@media (max-width: 650px) {
+  .web-lab .fields,
+  .w-record {
+    grid-template-columns: 1fr;
+  }
+  .w-nodes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem 0.25rem;
+  }
+  .w-nodes:before {
+    display: none;
+  }
+  .w-nodes > div,
+  .web-lab .ip-panel small {
+    font-size: 0.72rem;
+  }
+  .w-nodes span {
+    height: 40px;
+    width: 40px;
+    border-radius: 13px;
+  }
+  .w-stats > div {
+    padding: 0.4rem;
+  }
+  .w-stats strong {
+    font-size: 0.87rem;
+  }
+  .w-bar {
+    grid-template-columns: 4rem 1fr 3rem;
+  }
+  .w-record {
+    gap: 0.25rem;
+  }
+}

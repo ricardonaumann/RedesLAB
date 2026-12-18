@@ -1,0 +1,38 @@
+name: redeslab-furb
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: redeslab
+      POSTGRES_PASSWORD: ${DB_SECRET:?Execute iniciar.ps1}
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab", "-d", "redeslab"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://lab:${DB_SECRET}@db:5432/${DATABASE_NAME:-redeslab}?connection_limit=16
+      ADMIN_PASSWORD: ${ADMIN_SECRET:?Execute iniciar.ps1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-8088}:80"
+    depends_on: [api]
+volumes:
+  dados:

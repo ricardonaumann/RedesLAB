@@ -1,0 +1,115 @@
+.physical .scope,
+.iq {
+  background: linear-gradient(140deg, #112548, #172043);
+  border-radius: 18px;
+  color: white;
+  padding: 1rem;
+  margin: 0.85rem 0;
+  overflow: hidden;
+}
+.scope > div,
+.labhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.87rem;
+}
+.scope svg {
+  width: 100%;
+  margin: 0.6rem 0;
+}
+.scope span,
+.scope small {
+  color: #bdcff3;
+}
+.physical svg text {
+  fill: white;
+  font: 16px monospace;
+}
+.physical .iq {
+  padding: 0.45rem;
+  max-width: 260px;
+  width: 100%;
+  justify-self: center;
+}
+.physical .iq text {
+  font-size: 11px;
+}
+.metrics,
+.catalog,
+.dual {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.metrics > div,
+.catalog button {
+  border-radius: 14px;
+  background: var(--tint);
+  padding: 1rem;
+}
+.catalog button {
+  background: var(--surface);
+  flex-direction: column;
+}
+.catalog button.active {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.metrics b,
+.physical label b,
+.bench a,
+section small a {
+  color: var(--accent);
+}
+.bench a,
+section small a {
+  text-decoration: underline;
+}
+.dual {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+}
+.binary,
+.symbols button {
+  font-family: monospace;
+  letter-spacing: 0.12em;
+}
+.symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.symbols button {
+  padding: 0.4rem 0.8rem;
+}
+.physical input[type="range"] {
+  height: 24px;
+  margin-top: 0.5rem;
+}
+@media (max-width: 700px) {
+  .dual {
+    grid-template-columns: 1fr;
+  }
+  .scope > div {
+    gap: 0;
+  }
+  .physical .scope {
+    padding: 0.7rem;
+  }
+  .physical .scope > div {
+    font-size: 0.76rem;
+  }
+  .physical .scope svg {
+    min-height: 75px;
+  }
+  .catalog {
+    grid-template-columns: 1fr 1fr;
+  }
+  .catalog button {
+    padding: 0.6rem;
+    font-size: 0.84rem;
+  }
+}

@@ -1,0 +1,126 @@
+.linkmap svg text {
+  text-anchor: middle;
+  font:
+    700 19px "Manrope Variable",
+    sans-serif;
+}
+.linkmap svg .subtext {
+  font-size: 15px;
+  fill: #b9d9ff;
+}
+.linkmap svg {
+  max-width: 850px;
+  margin: 1rem auto;
+}
+.linkmap [role="button"]:hover circle,
+.linkmap [role="button"]:focus circle {
+  fill: #3463b1;
+}
+.ethernet .scope summary {
+  color: #94d5ff;
+}
+.ethernet td {
+  white-space: nowrap;
+}
+.ethernet .scroll {
+  margin: 1rem 0;
+}
+.ethernet .binary {
+  letter-spacing: 0.04em;
+}
+.framebar,
+.bitrow,
+.endpoints,
+.vlans {
+  display: flex;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+}
+.framebar {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.framebar div {
+  background: #255fe3;
+  color: white;
+  min-width: 80px;
+  text-align: center;
+  border-radius: 9px;
+  padding: 0.8rem 0.4rem;
+  font-size: 0.85rem;
+}
+.framebar div:nth-child(even) {
+  background: #6944d9;
+}
+.framebar div:nth-child(4) {
+  background: #057279;
+}
+.framebar b {
+  display: block;
+}
+.bitrow {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 0.28rem;
+}
+.bitrow button {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 1.15rem;
+  padding: 0.5rem 0;
+  border-radius: 9px;
+}
+.bitrow .flipped {
+  background: #ffe0ea;
+  color: #a51a48;
+  border-color: #f497aa;
+}
+.flipped small {
+  color: inherit;
+}
+.endpoints {
+  align-items: end;
+}
+.endpoints label,
+.vlans .call {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.endpoints label:nth-child(2) {
+  order: 3;
+}
+.vlans label {
+  font-size: 0.85rem;
+}
+@media (max-width: 700px) {
+  .bitrow {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .vlans {
+    flex-direction: column;
+  }
+  .linkmap svg text {
+    font-size: 23px;
+  }
+  .linkmap svg .subtext {
+    font-size: 18px;
+  }
+  .endpoints button {
+    padding: 0.7rem;
+  }
+  .ethernet select {
+    padding: 0.65rem 0.25rem;
+  }
+  .ethernet .linkmap {
+    padding: 0.5rem;
+  }
+  .ethernet .linkmap svg {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linkmap circle[r="6"] {
+    display: none;
+  }
+}

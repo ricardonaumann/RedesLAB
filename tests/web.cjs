@@ -1,0 +1,48 @@
+const assert=require('node:assert/strict')
+const {dns,checks,zone,http,waterfall,cdn,balance,rest}=require('../dist-api/web')
+const {webGrade}=require('../dist-api/webGrade')
+const cold=Array(8).fill(0)
+assert.equal(dns(0,40,[0,1]),null)
+for(let t=2;t<=8;t++){
+ const ttl=t*10
+ const cached=[...cold,...Array(t-1).fill(1),0,0]
+ const first=dns(0,ttl,cached)
+ assert.deepEqual(first.results,['MISS','HIT'])
+ assert.equal(first.remaining,10)
+ assert.equal(first.requests,3)
+ const expired=dns(0,ttl,[...cached,1,...cold])
+ assert.deepEqual(expired.results,['MISS','HIT','MISS'])
+ assert.equal(expired.requests,6)
+ assert.equal(webGrade(0,{site:0,ttl,actions:[...cached,1],answer:'6'},t),false)
+ assert.ok(checks(zone(t),t).every(Boolean))
+ assert.equal(checks(zone(t),t+1).filter(Boolean).length,5)
+ const [one,two,three]=waterfall(10,80,2,t)
+ assert.equal(one.total,480)
+ assert.equal(two.early,t-1)
+ assert.equal(three.early,9)
+ assert.equal(two.rows.at(-1).end,160+(t-1)*5)
+ assert.equal(three.rows.at(-1).end,125)
+ const result=cdn(ttl,[0,0,1,...Array(t).fill(3),0])
+ assert.equal(result.origin,3)
+ assert.equal(result.hits,1)
+ assert.equal(result.total,348)
+}
+assert.deepEqual(waterfall(10,80,2,0).map(r=>r.total),[400,125,125])
+const req={method:1,path:'/turmas',host:'api.redes.test',type:1,body:'{"nome":"Teste"}'}
+assert.equal(http(req),201)
+assert.equal(http({...req,method:0}),200)
+assert.equal(http({...req,type:0}),415)
+assert.equal(http({...req,body:'not JSON'}),400)
+assert.equal(http({...req,path:'/outra'}),404)
+assert.equal(http({...req,method:3}),405)
+assert.deepEqual(balance(2,0,8).totals,[4,2,2])
+assert.deepEqual(balance(1,0,12).totals,[3,4,5])
+for(let m=0;m<3;m++)for(let down=1;down<=3;down++){
+ const r=balance(m,down,24)
+ assert.equal(r.totals[down-1],0)
+ assert.equal(r.totals.reduce((a,b)=>a+b),24)
+}
+const post=[1,2,req.body],get=[0,2,''],put=[2,2,req.body],del=[3,2,'']
+assert.deepEqual(rest([get,post,post,get,put,del,get]).map(r=>r.status),[404,201,409,200,200,204,404])
+assert.equal(webGrade(6,{id:2,method:0,body:'',history:[post,get,put,del,get]},2),false)
+console.log('DNS, HTTP, CDN, balanceamento e API REST OK')

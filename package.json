@@ -1,0 +1,37 @@
+{
+  "name": "redeslab-furb",
+  "private": true,
+  "scripts": {
+    "build": "vite build && tsc -p server && tsc --noEmit --jsx react-jsx --target es2022 --module esnext --moduleResolution bundler --skipLibCheck src/main.tsx",
+    "start": "node dist-api/main.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.2",
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7",
+    "argon2": "^0.44",
+    "zod": "^4",
+    "express-rate-limit": "^8",
+    "exceljs": "^4.4",
+    "papaparse": "^5",
+    "react": "^19",
+    "react-dom": "^19",
+    "motion": "^12",
+    "lucide-react": "^0.562",
+    "@fontsource-variable/manrope": "^5"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "6.19.2",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "@playwright/test": "^1.57"
+  }
+}
