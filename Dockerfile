@@ -7,9 +7,9 @@ COPY prisma prisma
 RUN npx prisma generate
 FROM deps AS api
 COPY server server
-RUN npx tsc -p server
+RUN npx tsc -p server && install -d -m 0700 -o node -g node /lab/private
 USER node
-CMD ["sh","-c","./node_modules/.bin/prisma db push --skip-generate && exec node dist-api/main.js"]
+CMD ["node","dist-api/main.js"]
 FROM deps AS ui
 COPY index.html vite.config.mjs ./
 COPY src src

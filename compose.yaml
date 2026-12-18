@@ -2,6 +2,7 @@ name: redeslab-furb
 services:
   db:
     image: postgres:16-alpine
+    networks: [backend]
     restart: unless-stopped
     environment:
       POSTGRES_USER: lab
@@ -14,19 +15,43 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  setup:
+    build:
+      context: .
+      target: api
+    command: ["sh", "-c", "./node_modules/.bin/prisma db push --skip-generate && exec node dist-api/setup.js"]
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    volumes:
+      - credencial:/lab/private
+    environment:
+      DATABASE_URL: postgresql://lab:${DB_SECRET}@db:5432/${DATABASE_NAME:-redeslab}?connection_limit=16
+      ADMIN_PASSWORD: ${ADMIN_SECRET:?Execute iniciar.ps1}
+    depends_on:
+      db:
+        condition: service_healthy
   api:
     build:
       context: .
       target: api
     restart: unless-stopped
+    networks: [backend, frontend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - credencial:/lab/private:ro
     environment:
-      DATABASE_URL: postgresql://lab:${DB_SECRET}@db:5432/${DATABASE_NAME:-redeslab}?connection_limit=16
-      ADMIN_PASSWORD: ${ADMIN_SECRET:?Execute iniciar.ps1}
+      DATABASE_NAME: ${DATABASE_NAME:-redeslab}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on:
-      db:
-        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
   web:
+    networks: [frontend]
+    security_opt: ["no-new-privileges:true"]
     build:
       context: .
       target: web
@@ -36,3 +61,8 @@ services:
     depends_on: [api]
 volumes:
   dados:
+  credencial:
+networks:
+  backend:
+    internal: true
+  frontend:

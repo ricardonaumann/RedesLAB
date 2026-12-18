@@ -1,9 +1,9 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 const url = "http://127.0.0.1:8098";
-const secret = readFileSync(".env", "utf8").match(/ADMIN_SECRET=(\w+)/)[1];
+const secret = process.env.REDESLAB_TEST_SECRET;
+assert.ok(secret, "Execute node tests/isolated.mjs");
 const id = Date.now().toString(),
   password = randomUUID();
 function session() {
@@ -644,6 +644,7 @@ if (process.argv.includes("--load")) {
   );
   console.log("60 sessions OK", Date.now() - start);
 }
+if (process.argv.includes("--api-only")) process.exit(0);
 const browser = await chromium.launch({ channel: "msedge" });
 try {
   const page = await browser.newPage({

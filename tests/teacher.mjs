@@ -1,6 +1,7 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import Excel from "exceljs";
+import writeSheet from "write-excel-file/universal-single-thread";
+import { readSheet } from "read-excel-file/universal-single-thread";
 import { readFileSync } from "node:fs";
 export async function teacherUI({
   id,
@@ -31,6 +32,11 @@ export async function teacherUI({
     await click("Turmas e alunos");
     await page.getByText("Importar CSV ou Excel", { exact: true }).click();
     const input = page.locator("input[type=file]");
+    await input.setInputFiles({
+      name: "limite.csv", mimeType: "text/csv", buffer: Buffer.alloc(2 * 1024 * 1024 + 1),
+    });
+    await click("Importar");
+    await page.getByRole("alert").filter({ hasText: "até 2 MiB" }).waitFor();
     const header = ["nome", "email", "matricula", "senha"];
     const row = (tag) => [
       "Pessoa " + tag,
@@ -38,14 +44,13 @@ export async function teacherUI({
       id + tag,
       pwd,
     ];
-    const xl = new Excel.Workbook();
-    xl.addWorksheet("Alunos").addRows([header, row("xls")]);
+    const xl = writeSheet([header, row("xls")], { sheet: "Alunos" });
     for (const [tag, buffer] of [
       [
         "csv",
         Buffer.from([header, row("csv")].map((r) => r.join(";")).join("\r\n")),
       ],
-      ["xls", Buffer.from(await xl.xlsx.writeBuffer())],
+      ["xls", Buffer.from(await xl.toArrayBuffer())],
     ]) {
       await input.setInputFiles({
         name: "turma." + (tag === "xls" ? "xlsx" : "csv"),
@@ -94,12 +99,11 @@ export async function teacherUI({
       await click(kind);
       const path = await (await dl).path();
       if (kind === "Excel") {
-        const wb = new Excel.Workbook();
-        await wb.xlsx.readFile(path);
-        const sheet = wb.worksheets[0];
-        assert.equal(sheet.rowCount, 7);
-        assert.equal(sheet.getCell("C2").text, id);
-      } else assert.ok(readFileSync(path, "utf8").includes("revisado"));
+        const sheet = await readSheet(readFileSync(path), "Resultados", { trim: false });
+        assert.equal(sheet.length, 7);
+        assert.equal(sheet[1][2], id);
+        assert.ok(sheet.some((row) => row[11] === "  =revisado"));
+      } else assert.ok(readFileSync(path, "utf8").includes("\"'  =revisado\""));
     }
     console.log("Filtro de resultados, médias, conteúdo do Excel e CSV OK");
     const when = Date.now() + 6500;

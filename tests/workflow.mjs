@@ -1,8 +1,8 @@
-// Executar somente no projeto isolado redeslab-check.
-import { readFileSync } from "node:fs";
+// Executar somente no projeto temporário criado por isolated.mjs.
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:8098/api/";
+assert.ok(process.env.REDESLAB_TEST_SECRET, "Execute node tests/isolated.mjs");
 const id = randomUUID(),
   pwd = randomUUID();
 function session() {
@@ -30,7 +30,7 @@ const admin = session(),
   second = session();
 await admin("login", {
   login: "admin",
-  password: readFileSync(".env", "utf8").match(/ADMIN_SECRET=(\w+)/)[1],
+  password: process.env.REDESLAB_TEST_SECRET,
 });
 const policies = (await admin("state")).defaults;
 const account = (reg) => ({
@@ -81,7 +81,7 @@ await teacher("review", {
   gid,
   id: attempt.id,
   score: 8.5,
-  comment: "revisado",
+  comment: "  =revisado",
 });
 assert.equal((await student("state")).runs[0].score, 8.5);
 await teacher("archive", { gid });

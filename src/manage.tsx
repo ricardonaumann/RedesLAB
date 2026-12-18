@@ -3,18 +3,35 @@ import { api, Form, Fields } from "./main";
 import { titles, tasks, lessons, labNumber } from "./labs";
 import { Award, Download, Printer } from "lucide-react";
 async function spreadsheet(file: File) {
+  if (!/\.(csv|xlsx)$/i.test(file.name) || file.size > 2 * 1024 * 1024)
+    throw Error("Envie um arquivo CSV ou XLSX de até 2 MiB.");
   if (file.name.toLowerCase().endsWith(".csv")) {
     const papa = (await import("papaparse")).default;
-    return papa.parse(await file.text(), { skipEmptyLines: "greedy" }).data;
+    const parsed = papa.parse(await file.text(), {
+      skipEmptyLines: "greedy",
+      preview: 502,
+    });
+    if (parsed.errors.length) throw Error("Confira a formatação do CSV.");
+    return parsed.data;
   }
-  const Excel = (await import("exceljs")).default,
-    book = new Excel.Workbook();
-  await book.xlsx.load(await file.arrayBuffer());
-  const rows = [];
-  book.worksheets[0].eachRow((row) =>
-    rows.push([1, 2, 3, 4].map((i) => row.getCell(i).text)),
-  );
-  return rows;
+  const { readSheet } = await import("read-excel-file/universal-single-thread");
+  const { unzipSync } = await import("fflate");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let size = 0, entries = 0;
+  try {
+    // Confira o diretório do ZIP antes de expandir o conteúdo da planilha.
+    unzipSync(bytes, {
+      filter(entry) {
+        size += entry.originalSize;
+        if (++entries > 256 || size > 16 * 1024 * 1024) throw Error();
+        return false;
+      },
+    });
+    const rows = await readSheet(bytes, { trim: false });
+    return rows.map((row) => row.slice(0, 4).map((v) => String(v ?? "")));
+  } catch {
+    throw Error("Planilha inválida ou muito grande. Tente salvar como CSV.");
+  }
 }
 export function Admin({ d, g, choose, refresh }: any) {
   const admin = d.me.role === "Administrador",
@@ -49,7 +66,7 @@ export function Admin({ d, g, choose, refresh }: any) {
                 Responsável
                 <select name="owner" defaultValue={d.me.id}>
                   {d.users
-                    .filter((a) => a.role !== "Aluno")
+                    .filter((a) => a.active && a.role !== "Aluno")
                     .map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
@@ -139,7 +156,8 @@ export function Admin({ d, g, choose, refresh }: any) {
                 <p>
                   Use as colunas nome, e-mail, matrícula e senha temporária,
                   nesta ordem, com cabeçalho. Use senhas individuais de 10 ou
-                  mais caracteres e formate matrículas como texto.
+                  mais caracteres e formate matrículas como texto. Envie até
+                  500 alunos por arquivo de até 2 MiB.
                 </p>
                 <Form
                   button="Importar"
@@ -406,10 +424,8 @@ export function Editor({ g, refresh }: any) {
 async function download(rows, excel) {
   let blob;
   if (excel) {
-    const Excel = (await import("exceljs")).default,
-      book = new Excel.Workbook();
-    book.addWorksheet("Resultados").addRows(rows);
-    blob = new Blob([await book.xlsx.writeBuffer()]);
+    const { default: writeSheet } = await import("write-excel-file/universal-single-thread");
+    blob = await writeSheet(rows, { sheet: "Resultados" }).toBlob();
   } else
     blob = new Blob(
       [
@@ -421,7 +437,7 @@ async function download(rows, excel) {
                   (v) =>
                     '"' +
                     String(v ?? "")
-                      .replace(/^([=+@\-\t\r])/, "'$1")
+                      .replace(/^(?=[\s\p{Cc}\p{Cf}]*[=+@\-＝＋＠－]|[\t\r\n])/u, "'")
                       .replaceAll('"', '""') +
                     '"',
                 )

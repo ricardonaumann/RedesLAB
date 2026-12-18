@@ -10,6 +10,7 @@ import {
   HttpException,
 } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { randomBytes, createHash } from "node:crypto";
 import { hash, verify } from "argon2";
@@ -17,9 +18,23 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 
 import { codings, modulations, muxes, transitions, optimal } from "./model";
-const db = new PrismaClient();
+import { runtimeUrl } from "./database";
+const db = new PrismaClient({ datasourceUrl: runtimeUrl() });
 const token = () => randomBytes(32).toString("hex");
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
+const secure = z.enum(["true", "false"]).parse(process.env.COOKIE_SECURE ?? "false") === "true";
+const cookieName = secure ? "__Host-lab" : "lab";
+const cookieOptions = { httpOnly: true, sameSite: "strict" as const, secure, path: "/" };
+function sessionKey(req: any) {
+  const pair = (req.headers.cookie || "").split(";")
+    .map((part: string) => part.trim())
+    .find((part: string) => part.startsWith(cookieName + "="));
+  const value = pair?.slice(cookieName.length + 1);
+  return digest(value && /^[a-f0-9]{64}$/.test(value) ? value : "");
+}
+const loginName = z.string().trim().min(1).max(200).toLowerCase();
+const role = z.enum(["Aluno", "Professor", "Administrador"]);
+let dummyHash: string;
 const short = z.string().trim().min(1).max(120);
 const password = z.string().min(10).max(128);
 const account = z.object({
@@ -420,14 +435,14 @@ function expired(r: any) {
     Date.now() >= +new Date(r.start) + r.policy.minutes * 60000
   );
 }
-async function newAccount(input: any, role = "Aluno", gid?: string) {
+async function newAccount(input: any, role = "Aluno", gid?: string, code?: string) {
   const { password, ...a } = account.parse(input);
   return db.user.create({
     data: {
       ...a,
       hash: await hash(password),
       role,
-      groups: gid ? { connect: { id: gid } } : undefined,
+      groups: gid ? { connect: { id: gid, archived: false, code } } : undefined,
     },
     select,
   });
@@ -441,43 +456,36 @@ class Lab {
     @Req() req: any,
     @Res({ passthrough: true }) res: any,
   ) {
-    res.set("Cache-Control", "no-store");
     try {
       check(req.is("application/json") && req.get("X-Lab") === "1");
-      const key = digest(
-        req.headers.cookie?.match(/(?:^|; *)lab=([a-f0-9]{64})/)?.[1] || "",
-      );
+      const site = req.get("Sec-Fetch-Site");
+      check(!site || site === "same-origin");
+      check(b && typeof b === "object" && !Array.isArray(b), "Dados inválidos.", 400);
+      const key = sessionKey(req);
       if (action === "login") {
-        const login = z
-          .string()
-          .trim()
-          .min(1)
-          .max(200)
-          .parse(b.login)
-          .toLowerCase();
+        const login = loginName.parse(b.login);
+        const provided = z.string().max(128).parse(b.password);
         const u = await db.user.findFirst({
           where: { OR: [{ reg: login }, { email: login }] },
         });
-        check(
-          u?.active &&
-            (await verify(u.hash, z.string().max(128).parse(b.password))),
-          "Login ou senha inválidos.",
-          401,
-        );
+        // Execute Argon2 também quando não houver uma conta ativa.
+        const valid = await verify(u?.active ? u.hash : dummyHash, provided);
+        const denied = "Login ou senha inválidos.";
+        check(valid && u?.active && role.safeParse(u.role).success, denied, 401);
         const id = token(),
           expires = new Date(Date.now() + 12 * 3600000);
-        await db.session.deleteMany({
-          where: { OR: [{ expires: { lt: new Date() } }, { key }] },
+        await db.$transaction(async (tx) => {
+          // Serializa a emissão da sessão com redefinições de senha e bloqueios.
+          const current = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id FROM "User" WHERE id=${u.id} AND active AND hash=${u.hash}
+            FOR UPDATE`;
+          check(current.length === 1, denied, 401);
+          await tx.session.deleteMany({
+            where: { OR: [{ expires: { lte: new Date() } }, { key }] },
+          });
+          await tx.session.create({ data: { uid: u.id, key: digest(id), expires } });
         });
-        await db.session.create({
-          data: { uid: u.id, key: digest(id), expires },
-        });
-        res.cookie("lab", id, {
-          httpOnly: true,
-          sameSite: "lax",
-          secure: process.env.COOKIE_SECURE === "true",
-          expires,
-        });
+        res.cookie(cookieName, id, { ...cookieOptions, expires });
         return { ok: true };
       }
       if (action === "signup") {
@@ -485,28 +493,29 @@ class Lab {
           where: { code: short.parse(b.code).toUpperCase() },
         });
         check(g && !g.archived, "Código de turma inválido.");
-        return newAccount(b, "Aluno", g.id).catch(conflict);
+        return await newAccount(b, "Aluno", g.id, g.code);
+      }
+      if (action === "logout") {
+        await db.session.deleteMany({ where: { key } });
+        res.clearCookie(cookieName, cookieOptions);
+        return { ok: true };
       }
       const s = await db.session.findUnique({
         where: { key },
         include: { user: true },
       });
-      check(s?.user.active && s.expires > new Date(), "Entre novamente.", 401);
+      check(s?.user.active && s.expires > new Date() && role.safeParse(s.user.role).success,
+        "Entre novamente.", 401);
       const u = s.user,
         admin = u.role === "Administrador",
-        staff = u.role !== "Aluno";
-      if (action === "logout") {
-        await db.session.deleteMany({ where: { key } });
-        res.clearCookie("lab");
-        return { ok: true };
-      }
+        staff = admin || u.role === "Professor";
       if (action === "password") {
         check(
           await verify(u.hash, z.string().min(1).max(128).parse(b.current)),
           "Senha atual incorreta.",
         );
         await db.user.update({
-          where: { id: u.id },
+          where: { id: u.id, hash: u.hash, active: true, sessions: { some: { key, expires: { gt: new Date() } } } },
           data: {
             hash: await hash(password.parse(b.password)),
             sessions: { deleteMany: { key: { not: key } } },
@@ -585,10 +594,7 @@ class Lab {
       }
       if (action === "createUser") {
         check(admin);
-        return await newAccount(
-          b,
-          z.enum(["Aluno", "Professor", "Administrador"]).parse(b.role),
-        );
+        return await newAccount(b, role.parse(b.role));
       }
       if (action === "user") {
         check(admin && short.parse(b.id) !== u.id);
@@ -614,7 +620,7 @@ class Lab {
         const owner = admin && b.owner ? short.parse(b.owner) : u.id;
         check(
           await db.user.findFirst({
-            where: { id: owner, role: { not: "Aluno" } },
+            where: { id: owner, active: true, role: { in: ["Administrador", "Professor"] } },
           }),
         );
         return await db.group.create({
@@ -789,28 +795,39 @@ function conflict(e: any): never {
 @Module({ controllers: [Lab] })
 class App {}
 async function start() {
-  if (!(await db.user.count())) {
-    const secret = password.parse(process.env.ADMIN_PASSWORD);
-    await db.user.create({
-      data: {
-        name: "Hélio Ricardo Naumann",
-        reg: "admin",
-        email: "admin@redeslab.local",
-        hash: await hash(secret),
-        role: "Administrador",
-      },
-    });
-  }
-  const app = await NestFactory.create(App);
-  app.getHttpAdapter().getInstance().set("trust proxy", 1);
-  app.use(
-    ["/api/login", "/api/signup"],
-    rateLimit({
-      windowMs: 60000,
-      limit: 180,
-      message: { message: "Aguarde um minuto antes de tentar novamente." },
-    }),
-  );
+  dummyHash = await hash(token());
+  const app = await NestFactory.create<NestExpressApplication>(App, { bodyParser: false });
+  const express = app.getHttpAdapter().getInstance();
+  express.disable("x-powered-by");
+  express.set("trust proxy", 1);
+  app.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  const minute = {
+    windowMs: 60_000,
+    legacyHeaders: false,
+    message: { message: "Aguarde um minuto antes de tentar novamente." },
+  };
+  // O limite por origem comporta uma turma inteira atrás do mesmo proxy.
+  app.use("/api/login", rateLimit({ ...minute, limit: 180 }));
+  app.use("/api/signup", rateLimit({ ...minute, limit: 120 }));
+  app.useBodyParser("json", { limit: "64kb", inflate: false });
+  app.use((error, _req, res, next) => {
+    if (![400, 413, 415].includes(error.status)) return next(error);
+    return res.status(error.status).json({ message: "Corpo da requisição inválido." });
+  });
+  app.use("/api/login", rateLimit({
+    ...minute,
+    limit: 8,
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => digest(loginName.safeParse(req.body?.login).data ?? ""),
+  }));
+  app.use("/api/password", rateLimit({
+    ...minute,
+    limit: 5,
+    keyGenerator: sessionKey,
+  }));
   await app.listen(3000, "0.0.0.0");
 }
 start();

@@ -1,6 +1,6 @@
 # RedesLAB · Revisão das aulas 01 a 12
 
-O ambiente de validação é o projeto Docker redeslab-check, na porta 8098. Os testes usam contas, turmas e respostas sintéticas. O banco principal da porta 8088 permanece separado. Os comandos para repetir os testes estão no [guia de validação](docs/VALIDACAO.md).
+O ambiente de validação usa um projeto Docker temporário com prefixo `redeslab-check-`, na porta 8098. Os testes usam contas, turmas e respostas sintéticas. O banco principal da porta 8088 permanece separado. Os comandos para repetir os testes estão no [guia de validação](docs/VALIDACAO.md).
 
 ## Como a revisão foi feita
 

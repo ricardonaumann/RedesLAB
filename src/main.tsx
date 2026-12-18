@@ -33,6 +33,9 @@ import { Art } from "./Art";
 import { Bench, state, titles, icons, intro, lessons, labNumber } from "./labs";
 import { Admin, Records, Editor } from "./manage";
 
+const sessionEvents = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("redeslab-session");
+if (sessionEvents) sessionEvents.onmessage = () => location.reload();
+
 export async function api(action: string, data: any = {}) {
   const r = await fetch("/api/" + action, {
     method: "POST",
@@ -44,8 +47,9 @@ export async function api(action: string, data: any = {}) {
   if (!r.ok) {
     if (r.status === 401 && action !== "login" && action !== "state")
       location.reload();
-    throw Error(b.message);
+    throw Object.assign(Error(b.message), { status: r.status });
   }
+  if (action === "logout" || action === "login") sessionEvents?.postMessage("changed");
   return b;
 }
 export function Form({ children, submit, button, primary = true }: any) {
@@ -398,7 +402,14 @@ function App() {
     [big, project] = useState(false),
     [issue, error] = useState("");
   async function refresh() {
-    load(await api("state"));
+    try {
+      const next = await api("state");
+      if (d && d.me.id !== next.me.id) return location.reload();
+      load(next);
+    } catch (e) {
+      if (d && e.status === 401) return location.reload();
+      throw e;
+    }
     error("");
   }
   useEffect(() => {

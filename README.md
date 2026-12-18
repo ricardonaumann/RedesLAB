@@ -40,7 +40,7 @@ sh iniciar.sh
 docker compose ps
 ```
 
-Os dois scripts criam o arquivo local `.env` com senhas aleatórias na primeira execução e preservam um arquivo existente. Também compilam e iniciam os serviços. Aguarde o banco ficar saudável e a API concluir a inicialização.
+Os dois scripts criam o arquivo local `.env` com senhas aleatórias na primeira execução e preservam um arquivo existente. Também compilam e iniciam os serviços. O serviço `setup` prepara o banco, configura a conta restrita da API e termina com código 0. Confira com `docker compose ps -a`. Os serviços `db`, `api` e `web` continuam ativos.
 
 ### Primeiro acesso
 
@@ -63,7 +63,7 @@ Para uma instalação manual, copie [`.env.example`](.env.example) para `.env` *
 
 | Variável | Padrão | Finalidade |
 | --- | --- | --- |
-| `DB_SECRET` | Obrigatória | Senha do usuário `lab` do PostgreSQL. Prefira 32 ou mais caracteres alfanuméricos, pois o valor entra na URL de conexão. |
+| `DB_SECRET` | Obrigatória | Senha administrativa do PostgreSQL, usada por `db` e `setup`. Prefira 32 ou mais caracteres alfanuméricos, pois o valor entra na URL de conexão. |
 | `ADMIN_SECRET` | Obrigatória | Senha inicial do administrador. Aceita de 10 a 128 caracteres. Alterá-la no arquivo não redefine uma conta existente. |
 | `PORT` | `8088` | Porta HTTP no computador local. Para usar `8090`, defina `PORT=8090` e acesse `http://127.0.0.1:8090`. |
 | `COOKIE_SECURE` | `false` | Use `true` quando o acesso dos usuários ocorrer por HTTPS. |
@@ -76,22 +76,23 @@ Aplique alterações com `docker compose up -d`. Variáveis definidas no termina
 | Serviço | Função | Acesso |
 | --- | --- | --- |
 | `web` | Nginx serve a interface React e encaminha `/api/` | `127.0.0.1:8088` por padrão |
-| `api` | NestJS, Node.js 24 e Prisma processam autenticação, atividades e notas | Porta interna `3000` |
+| `api` | NestJS, Node.js 24 e Prisma processam autenticação, atividades e notas com o usuário restrito `redeslab_api` | Porta interna `3000` |
+| `setup` | Aplica o esquema, configura as permissões e cria a primeira conta em um banco vazio | Somente na preparação do banco |
 | `db` | PostgreSQL 16 armazena contas, turmas, tentativas e resultados | Porta interna `5432` |
 
-O projeto do Compose se chama `redeslab-furb` e usa o volume `redeslab-furb_dados`. Duas cópias da pasta no mesmo Docker usam esse mesmo projeto por padrão. Clonar o GitHub em outra máquina leva apenas o código. Para migrar turmas e notas, restaure um backup.
+O projeto do Compose se chama `redeslab-furb`. O volume `redeslab-furb_dados` guarda o banco e o volume `redeslab-furb_credencial` guarda a senha aleatória da API, montada somente para leitura na aplicação. Proteja ambos. Duas cópias da pasta no mesmo Docker usam esse mesmo projeto por padrão. Clonar o GitHub em outra máquina leva apenas o código. Para migrar turmas e notas, inicialize o destino e restaure um backup.
 
 ### Operação e atualização
 
 | Objetivo | Comando |
 | --- | --- |
 | Ver o estado dos serviços | `docker compose ps` |
-| Investigar falhas de inicialização | `docker compose logs --tail=100 api db web` |
+| Investigar falhas de inicialização | `docker compose logs --tail=100 setup api db web` |
 | Pausar e retomar | `docker compose stop` e `docker compose start` |
 | Remover os contêineres preservando o volume | `docker compose down` |
 | Recriar os serviços após alterações no código | `docker compose up -d --build` |
 
-**Evite `docker compose down -v`.** Essa opção remove o volume com os dados. Antes de atualizar, faça backup, confira `git status`, execute `git pull --ff-only` e reconstrua os serviços. A API aplica o esquema com `prisma db push` durante a inicialização. Revise mudanças de esquema antes de aplicá-las em um servidor com dados reais.
+**Evite `docker compose down -v`.** Essa opção remove os volumes. Antes de atualizar, faça backup, confira `git status`, execute `git pull --ff-only` e reconstrua os serviços. O `setup` aplica o esquema com `prisma db push`. Revise mudanças de esquema antes de aplicá-las em um servidor com dados reais. Para atualizar uma instalação anterior à separação de permissões, siga o [guia de segurança](docs/SEGURANCA.md).
 
 ## Backup e restauração
 
@@ -128,7 +129,7 @@ docker compose exec -T db createdb -U lab "$banco" &&
 
 ### Ativar a cópia
 
-Defina `DATABASE_NAME` no `.env` com o nome da cópia restaurada e execute `docker compose up -d --force-recreate api`. Confira contas, turmas e resultados. Para voltar ao banco anterior, restaure o valor anterior de `DATABASE_NAME` e recrie a API. Alterações feitas em uma cópia não são sincronizadas com a outra.
+Defina `DATABASE_NAME` no `.env` com o nome da cópia restaurada e execute `docker compose up -d --force-recreate setup api`. Confira contas, turmas e resultados. Para voltar ao banco anterior, restaure o valor anterior de `DATABASE_NAME` e repita o comando. Alterações feitas em uma cópia não são sincronizadas com a outra.
 
 ## Acesso pela Internet
 
